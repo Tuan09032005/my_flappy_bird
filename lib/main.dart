@@ -4,6 +4,8 @@ import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
+import 'package:flame_audio/flame_audio.dart';
+
 
 void main() {
   runApp(GameWidget(game: FlappyGame()));
@@ -107,20 +109,29 @@ class FlappyGame extends FlameGame with TapDetector {
 
     for (final pipe in pipes) {
       if (pipe.collides(bird)) {
+        FlameAudio.play('hit.wav'); // 🔹 âm thanh va ống
         endGame();
         return;
       }
     }
 
     if (bird.position.y > ground.position.y - bird.size.y / 2) {
+      FlameAudio.play('hit.wav'); // 🔹 âm thanh va đất
       endGame();
     }
+    // Kiểm tra va chạm với trần
+    if (bird.position.y < 0) {
+      FlameAudio.play('hit.wav'); // 🔹 âm thanh va trần
+      endGame(); // kết thúc game nếu chim bay lên quá cao
+    }
+
 
     for (final pipe in pipes) {
       if (!pipe.passed && pipe.x + pipe.width < bird.x) {
         pipe.passed = true;
         score++;
         updateScoreDisplay();
+        FlameAudio.play('point.wav'); // 🔹 âm thanh vượt ống
       }
     }
   }
@@ -182,6 +193,7 @@ class FlappyGame extends FlameGame with TapDetector {
     // }
     // scoreDigits.clear();
     updateScoreDisplay();
+    FlameAudio.play('die.wav'); // 🔹 âm thanh game over
   }
 
   void updateScoreDisplay() {
@@ -250,6 +262,7 @@ class FlappyGame extends FlameGame with TapDetector {
       restartGame();
     } else {
       bird.flap();
+      FlameAudio.play('wing.wav'); // 🔹 âm thanh flap
     }
   }
 }
